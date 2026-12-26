@@ -6,9 +6,9 @@
 <title>Sorties Gratuites à Paris</title>
 <meta name="description" content="Sorties gratuites à Paris : musées, parcs, événements et concerts. Adresse, horaire et comment y aller.">
 <style>
-  :root{--bleu-ciel:#35a8e8;--bleu-fonce:#0b5f9e;--noir:#111;--blanc:#fff;--dore:#f5c542}
+  :root{--bleu-ciel:#4aa8f0;--bleu-fonce:#0b5f9e;--noir:#111;--blanc:#fff;--dore:#f5c542}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{font-family:Arial,Helvetica,sans-serif;background:var(--bleu-ciel);color:var(--noir);min-height:100vh}
+  body{font-family:Arial,Helvetica,sans-serif;background:linear-gradient(180deg,#349ef2 0%,#54b8f6 45%,#8fd0fa 100%);background-attachment:fixed;color:var(--noir);min-height:100vh}
   header{text-align:center;padding:0 0 8px}
   header img.logo{width:100%;max-width:900px;display:block;margin:0 auto;border-radius:0 0 28px 28px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
   .semaine{display:inline-block;background:var(--blanc);font-weight:bold;font-size:15px;padding:7px 16px;border-radius:999px;margin:10px 0 4px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -53,7 +53,7 @@
 <script>
 /* ============================================================
    DONNÉES DE LA SEMAINE — mise à jour chaque lundi ici.
-   Catégories : musee, evenement, enfant, concert
+   Catégories : musee, evenement, enfant, concert, cinema
    ============================================================ */
 const SEMAINE = "Semaine du lundi 28 décembre 2026 au dimanche 3 janvier 2027";
 
@@ -87,7 +87,8 @@ const CATEGORIES = [
   { id:"musee", nom:"Musées", icone:"🏛️" },
   { id:"evenement", nom:"Événements", icone:"🎉" },
   { id:"enfant", nom:"Activités pour les enfants", icone:"🧒" },
-  { id:"concert", nom:"Concerts", icone:"🎵" }
+  { id:"concert", nom:"Concerts", icone:"🎵" },
+  { id:"cinema", nom:"Cinéma gratuit", icone:"🎬" }
 ];
 
 document.getElementById("semaine").textContent = SEMAINE;
