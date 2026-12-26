@@ -8,7 +8,7 @@
 <style>
   :root{--bleu-ciel:#4aa8f0;--bleu-fonce:#47a9f4;--noir:#111;--blanc:#fff;--dore:#f5c542}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{font-family:Arial,Helvetica,sans-serif;background:linear-gradient(180deg,#349ef2 0%,#54b8f6 45%,#8fd0fa 100%);background-attachment:fixed;color:var(--noir);min-height:100vh}
+  body{font-family:Arial,Helvetica,sans-serif;background:linear-gradient(180deg,#6fc3f7 0%,#9ad6fb 45%,#c9eafd 100%);background-attachment:fixed;color:var(--noir);min-height:100vh}
   header{text-align:center;padding:0 0 8px}
   header img.logo{width:100%;max-width:900px;display:block;margin:0 auto;border-radius:0 0 28px 28px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
   .semaine{display:inline-block;background:var(--blanc);font-weight:bold;font-size:15px;padding:7px 16px;border-radius:999px;margin:10px 0 4px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -55,32 +55,174 @@
    DONNÉES DE LA SEMAINE — mise à jour chaque lundi ici.
    Catégories : musee, evenement, enfant, concert, cinema
    ============================================================ */
-const SEMAINE = "Semaine du lundi 28 décembre 2026 au dimanche 3 janvier 2027";
+const SEMAINE = "Du dimanche 27 décembre 2026 au dimanche 3 janvier 2027";
 
 const SORTIES = [
   {
-    titre: "Exemple : Marché de Noël",
-    categorie: "evenement",
-    jour: "Samedi et dimanche",
-    horaire: "10h – 20h",
-    lieu: "Jardin des Tuileries",
-    adresse: "Place de la Concorde, 75001 Paris",
-    arrondissement: "Paris 1er",
+    titre: "Petit Palais — collections permanentes gratuites",
+    categorie: "musee",
+    jour: "Dimanche 27 déc. au dimanche 3 janv. (fermé lundi et 1er janv.)",
+    horaire: "10h – 18h",
+    lieu: "Petit Palais",
+    adresse: "Avenue Winston-Churchill, 75008 Paris",
+    arrondissement: "Paris 8e",
     photo: "",
-    lien: "https://www.paris.fr"
+    lien: "https://www.petitpalais.paris.fr/visiter/preparer-votre-visite"
   },
   {
-    titre: "Exemple : Concert gratuit",
+    titre: "Musée Carnavalet — Histoire de Paris, gratuit",
+    categorie: "musee",
+    jour: "Dimanche 27 déc. au dimanche 3 janv. (fermé lundi et 1er janv.)",
+    horaire: "10h – 18h",
+    lieu: "Musée Carnavalet",
+    adresse: "23 rue Madame de Sévigné, 75003 Paris",
+    arrondissement: "Paris 3e",
+    photo: "",
+    lien: "https://www.carnavalet.paris.fr/visiter/informations-pratiques"
+  },
+  {
+    titre: "Musée d'Orsay — gratuit le 1er dimanche (réservation obligatoire)",
+    categorie: "musee",
+    jour: "Dimanche 3 janvier 2027",
+    horaire: "9h30 – 18h",
+    lieu: "Musée d'Orsay",
+    adresse: "Esplanade Valéry Giscard d'Estaing, 75007 Paris",
+    arrondissement: "Paris 7e",
+    photo: "",
+    lien: "https://www.paris-friendly.fr/musee-d-orsay-gratuit.html"
+  },
+  {
+    titre: "Musée Picasso — gratuit le 1er dimanche, sans réservation",
+    categorie: "musee",
+    jour: "Dimanche 3 janvier 2027",
+    horaire: "9h30 – 18h",
+    lieu: "Musée national Picasso-Paris",
+    adresse: "5 rue de Thorigny, 75003 Paris",
+    arrondissement: "Paris 3e",
+    photo: "",
+    lien: "https://www.museepicassoparis.fr/fr/visiter/tarifs/"
+  },
+  {
+    titre: "La Magie de Noël des Tuileries — entrée gratuite",
+    categorie: "evenement",
+    jour: "Tous les jours jusqu'au dimanche 3 janvier",
+    horaire: "11h – 23h45 (31 déc. jusqu'à 19h30)",
+    lieu: "Jardin des Tuileries",
+    adresse: "Place de la Concorde / rue de Rivoli, 75001 Paris",
+    arrondissement: "Paris 1er",
+    photo: "",
+    lien: "https://expo.paris/marches-de-noel-paris"
+  },
+  {
+    titre: "Village de Noël de l'Hôtel de Ville — gratuit",
+    categorie: "evenement",
+    jour: "Tous les jours jusqu'au dimanche 3 janvier",
+    horaire: "11h – 21h (31 déc. jusqu'à 19h)",
+    lieu: "Parvis de l'Hôtel de Ville",
+    adresse: "Parvis de l'Hôtel de Ville, 75004 Paris",
+    arrondissement: "Paris 4e",
+    photo: "",
+    lien: "https://www.paris.fr/evenements/venez-visiter-le-village-de-noel-sur-le-parvis-de-l-hotel-de-ville-127485"
+  },
+  {
+    titre: "Illuminations des Champs-Élysées",
+    categorie: "evenement",
+    jour: "Tous les soirs jusqu'au 4 janvier",
+    horaire: "Dès 17h (minuit en semaine, 1h le week-end, toute la nuit le 31)",
+    lieu: "Avenue des Champs-Élysées",
+    adresse: "Avenue des Champs-Élysées, 75008 Paris",
+    arrondissement: "Paris 8e",
+    photo: "",
+    lien: "https://parisjetaime.com/eng/event/illuminations-des-champs-elysees-e221"
+  },
+  {
+    titre: "Marché de Noël Notre-Dame — dernier jour",
+    categorie: "evenement",
+    jour: "Dimanche 27 décembre",
+    horaire: "10h – 20h",
+    lieu: "Square René-Viviani",
+    adresse: "2 rue du Fouarre, 75005 Paris",
+    arrondissement: "Paris 5e",
+    photo: "",
+    lien: "https://expo.paris/sorties-gratuites-paris"
+  },
+  {
+    titre: "Spectacle gratuit pour enfants — La Magie de Noël",
+    categorie: "enfant",
+    jour: "Week-end et tous les jours des vacances scolaires, jusqu'au 3 janvier",
+    horaire: "Aux horaires du marché : 11h – 23h45",
+    lieu: "Jardin des Tuileries",
+    adresse: "Place de la Concorde / rue de Rivoli, 75001 Paris",
+    arrondissement: "Paris 1er",
+    photo: "",
+    lien: "https://dreamsinparis.com/magie-de-noel-tuileries-garden-returns/"
+  },
+  {
+    titre: "Histoires en kamishibaï (dès 4 ans, sur réservation)",
+    categorie: "enfant",
+    jour: "Mercredi 30 décembre",
+    horaire: "15h – 16h",
+    lieu: "Bibliothèque des Batignolles",
+    adresse: "18 rue des Batignolles, 75017 Paris",
+    arrondissement: "Paris 17e",
+    photo: "",
+    lien: "https://agenda.parisjetaime.com/seance-de-kamishibai-a-la-bibliotheque-des-batignolles/"
+  },
+  {
+    titre: "Carrousel gratuit — Village de Noël de l'Hôtel de Ville",
+    categorie: "enfant",
+    jour: "Tous les jours jusqu'au dimanche 3 janvier",
+    horaire: "11h – 21h (31 déc. jusqu'à 19h)",
+    lieu: "Parvis de l'Hôtel de Ville",
+    adresse: "Parvis de l'Hôtel de Ville, 75004 Paris",
+    arrondissement: "Paris 4e",
+    photo: "",
+    lien: "https://www.paris.fr/evenements/venez-visiter-le-village-de-noel-sur-le-parvis-de-l-hotel-de-ville-127485"
+  },
+  {
+    titre: "Audition d'orgue de Thomas Ospital — entrée libre",
     categorie: "concert",
-    jour: "Dimanche",
-    horaire: "16h",
+    jour: "Dimanche 27 décembre",
+    horaire: "17h – 17h45",
     lieu: "Église Saint-Eustache",
     adresse: "2 impasse Saint-Eustache, 75001 Paris",
     arrondissement: "Paris 1er",
     photo: "",
-    lien: "https://www.paris.fr"
+    lien: "https://www.sorties-culture.com/sortie/80125-audition-d-orgue-de-thomas-ospital-paris"
+  },
+  {
+    titre: "Audition dominicale du grand orgue — entrée libre",
+    categorie: "concert",
+    jour: "Dimanche 3 janvier 2027",
+    horaire: "17h",
+    lieu: "Église Saint-Eustache",
+    adresse: "2 impasse Saint-Eustache, 75001 Paris",
+    arrondissement: "Paris 1er",
+    photo: "",
+    lien: "https://dioceseparis.fr/les-saisons-saint-eustache.html"
+  },
+  {
+    titre: "Cinéma gratuit : Astérix et Obélix au service de sa Majesté (pop-corn offert)",
+    categorie: "cinema",
+    jour: "Mardi 29 décembre",
+    horaire: "15h – 17h",
+    lieu: "Salle Vaugirard, mairie du 15e",
+    adresse: "31 rue Péclet, 75015 Paris",
+    arrondissement: "Paris 15e",
+    photo: "",
+    lien: "https://www.paris-friendly.fr/cine-partage-asterix-mairie-15e-29-decembre.html"
+  },
+  {
+    titre: "La séance des enfants (5-8 ans) — cinéma gratuit",
+    categorie: "cinema",
+    jour: "Mercredi 30 décembre",
+    horaire: "16h – 17h30",
+    lieu: "Bibliothèque Marguerite Audoux",
+    adresse: "10 rue Portefoin, 75003 Paris",
+    arrondissement: "Paris 3e",
+    photo: "",
+    lien: "https://www.paris.fr/evenements/la-seance-des-enfants-a-la-bibliotheque-marguerite-audoux-105480"
   }
-  /* Ajouter les vraies sorties ici, séparées par une virgule. */
 ];
 
 const CATEGORIES = [
