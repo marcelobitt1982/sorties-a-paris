@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorties Gratuites à Paris</title>
+<meta name="description" content="Sorties gratuites à Paris : musées, parcs, événements et concerts. Adresse, horaire et comment y aller.">
+<style>
+  :root{--bleu-ciel:#35a8e8;--bleu-fonce:#0b5f9e;--noir:#111;--blanc:#fff;--dore:#f5c542}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:Arial,Helvetica,sans-serif;background:var(--bleu-ciel);color:var(--noir);min-height:100vh}
+  header{text-align:center;padding:0 0 8px}
+  header img.logo{width:100%;max-width:900px;display:block;margin:0 auto;border-radius:0 0 28px 28px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .semaine{display:inline-block;background:var(--blanc);font-weight:bold;font-size:15px;padding:7px 16px;border-radius:999px;margin:10px 0 4px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  main{max-width:900px;margin:0 auto;padding:10px 14px 40px}
+  h2.titre{color:var(--blanc);font-size:21px;text-align:center;margin:14px 0 12px;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .menu button{border:none;cursor:pointer;background:var(--blanc);color:var(--noir);border-radius:18px;padding:20px 8px 16px;font-size:19px;font-weight:bold;box-shadow:0 3px 10px rgba(0,0,0,.20)}
+  .menu button:active{transform:scale(.97)}
+  .menu button .icone{display:block;font-size:38px;margin-bottom:8px}
+  .menu button .nb{display:block;font-size:13px;font-weight:normal;color:#444;margin-top:4px}
+  .retour{display:none;border:none;cursor:pointer;background:var(--bleu-fonce);color:var(--blanc);font-size:17px;font-weight:bold;padding:12px 20px;border-radius:999px;margin:6px 0 14px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+  .liste{display:none;flex-direction:column;gap:14px}
+  .liste.ouverte{display:flex}
+  .carte{background:var(--blanc);border-radius:18px;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,.22)}
+  .carte img{width:100%;height:180px;object-fit:cover;display:block;background:#cfe9f7}
+  .carte .infos{padding:14px 16px 16px}
+  .carte h3{font-size:19px;margin-bottom:8px}
+  .carte p{font-size:15px;line-height:1.45;margin:3px 0}
+  .gratuit{display:inline-block;background:#1a9e4b;color:var(--blanc);font-weight:bold;font-size:13px;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+  .boutons{display:flex;gap:10px;margin-top:12px}
+  .boutons a{flex:1;text-align:center;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 6px;border-radius:12px}
+  .boutons a.carte-lien{background:var(--bleu-fonce);color:var(--blanc)}
+  .boutons a.plus{background:#e8f4fc;color:var(--bleu-fonce)}
+  .vide{display:none;background:var(--blanc);border-radius:18px;padding:26px 18px;text-align:center;font-size:16px;box-shadow:0 3px 12px rgba(0,0,0,.22)}
+  footer{text-align:center;color:var(--blanc);font-size:14px;padding:0 16px 34px;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+  @media(min-width:700px){.menu{grid-template-columns:repeat(3,1fr)}.liste.ouverte{display:grid;grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="logo.jpeg" alt="Sorties Gratuites à Paris">
+  <span class="semaine" id="semaine">Sorties gratuites de la semaine</span>
+</header>
+<main>
+  <h2 class="titre" id="titre">Choisis une catégorie 👇</h2>
+  <nav class="menu" id="menu"></nav>
+  <button class="retour" id="retour" onclick="retourMenu()">← Retour au menu</button>
+  <section class="liste" id="liste"></section>
+  <div class="vide" id="vide">Aucune sortie gratuite dans cette catégorie cette semaine.<br>Reviens lundi, la liste est mise à jour ! 😊</div>
+</main>
+<footer>Sorties Gratuites à Paris — mis à jour chaque lundi<br>Vérifie toujours l'horaire sur le site officiel avant de partir.</footer>
+<script>
+/* ============================================================
+   DONNÉES DE LA SEMAINE — mise à jour chaque lundi ici.
+   Catégories : musee, evenement, enfant, concert
+   ============================================================ */
+const SEMAINE = "Semaine du lundi 28 décembre 2026 au dimanche 3 janvier 2027";
+
+const SORTIES = [
+  {
+    titre: "Exemple : Marché de Noël",
+    categorie: "evenement",
+    jour: "Samedi et dimanche",
+    horaire: "10h – 20h",
+    lieu: "Jardin des Tuileries",
+    adresse: "Place de la Concorde, 75001 Paris",
+    arrondissement: "Paris 1er",
+    photo: "",
+    lien: "https://www.paris.fr"
+  },
+  {
+    titre: "Exemple : Concert gratuit",
+    categorie: "concert",
+    jour: "Dimanche",
+    horaire: "16h",
+    lieu: "Église Saint-Eustache",
+    adresse: "2 impasse Saint-Eustache, 75001 Paris",
+    arrondissement: "Paris 1er",
+    photo: "",
+    lien: "https://www.paris.fr"
+  }
+  /* Ajouter les vraies sorties ici, séparées par une virgule. */
+];
+
+const CATEGORIES = [
+  { id:"musee", nom:"Musées", icone:"🏛️" },
+  { id:"evenement", nom:"Événements", icone:"🎉" },
+  { id:"enfant", nom:"Activités pour les enfants", icone:"🧒" },
+  { id:"concert", nom:"Concerts", icone:"🎵" }
+];
+
+document.getElementById("semaine").textContent = SEMAINE;
+const menu=document.getElementById("menu"), liste=document.getElementById("liste"),
+      vide=document.getElementById("vide"), retour=document.getElementById("retour"),
+      titre=document.getElementById("titre");
+
+function construireMenu(){
+  menu.innerHTML="";
+  CATEGORIES.forEach(cat=>{
+    const nb=SORTIES.filter(s=>s.categorie===cat.id).length;
+    const b=document.createElement("button");
+    b.innerHTML='<span class="icone">'+cat.icone+'</span>'+cat.nom+
+      '<span class="nb">'+nb+(nb>1?" sorties gratuites":" sortie gratuite")+'</span>';
+    b.onclick=()=>ouvrirCategorie(cat);
+    menu.appendChild(b);
+  });
+}
+function ouvrirCategorie(cat){
+  const sorties=SORTIES.filter(s=>s.categorie===cat.id);
+  menu.style.display="none"; retour.style.display="inline-block";
+  titre.textContent=cat.icone+" "+cat.nom; liste.innerHTML="";
+  if(sorties.length===0){liste.classList.remove("ouverte");vide.style.display="block";return;}
+  vide.style.display="none";
+  sorties.forEach(s=>{
+    const maps="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(s.lieu+", "+s.adresse);
+    const carte=document.createElement("article"); carte.className="carte";
+    carte.innerHTML=(s.photo?'<img src="'+s.photo+'" alt="">':"")+
+      '<div class="infos"><span class="gratuit">GRATUIT</span><h3>'+s.titre+'</h3>'+
+      '<p>📅 '+s.jour+' — 🕐 '+s.horaire+'</p>'+
+      '<p>📍 '+s.lieu+' ('+s.arrondissement+')</p><p>'+s.adresse+'</p>'+
+      '<div class="boutons"><a class="carte-lien" href="'+maps+'" target="_blank" rel="noopener">🧭 Comment y aller</a>'+
+      (s.lien?'<a class="plus" href="'+s.lien+'" target="_blank" rel="noopener">En savoir plus</a>':"")+
+      '</div></div>';
+    liste.appendChild(carte);
+  });
+  liste.classList.add("ouverte");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function retourMenu(){
+  liste.classList.remove("ouverte"); vide.style.display="none";
+  retour.style.display="none"; menu.style.display="grid";
+  titre.textContent="Choisis une catégorie 👇";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+construireMenu();
+</script>
+</body>
+</html>
