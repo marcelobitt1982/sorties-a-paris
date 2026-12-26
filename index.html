@@ -17,11 +17,11 @@
   .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .menu button{border:1px solid rgba(255,255,255,.65);cursor:pointer;background:rgba(255,255,255,.32);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:var(--blanc);border-radius:18px;padding:0 0 14px;overflow:hidden;font-size:19px;font-weight:bold;box-shadow:0 3px 10px rgba(0,0,0,.20);text-align:center;font-family:inherit}
   .menu button:active{transform:scale(.97)}
-  .menu button .photo{display:block;aspect-ratio:4/3;overflow:hidden;background:#0b2a4a}
+  .menu button .photo{display:block;aspect-ratio:16/9;overflow:hidden;background:#0b2a4a}
   .menu button .photo img{width:100%;height:100%;object-fit:cover;display:block}
   .menu button .nom{display:block;margin-top:12px;padding:0 8px;text-shadow:0 1px 6px rgba(0,8,40,.55)}
   .menu button .nb{display:block;font-size:13px;font-weight:normal;color:#eaf6ff;margin-top:4px}
-  @media(max-width:699px){.menu button:last-child{grid-column:span 2}.menu button:last-child .photo{aspect-ratio:16/9}}
+  @media(max-width:699px){.menu button:last-child{grid-column:span 2}.menu button:last-child .photo{aspect-ratio:21/9}}
   .retour{display:none;border:none;cursor:pointer;background:var(--bleu-fonce);color:var(--blanc);font-size:17px;font-weight:bold;padding:12px 20px;border-radius:999px;margin:6px 0 14px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
   .liste{display:none;flex-direction:column;gap:14px}
   .liste.ouverte{display:flex}
