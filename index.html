@@ -23,6 +23,7 @@
   .menu button .nb{display:block;font-size:13px;font-weight:normal;color:#eaf6ff;margin-top:4px}
   @media(max-width:699px){.menu button:last-child{grid-column:span 2}.menu button:last-child .photo{aspect-ratio:21/9}}
   .retour{display:none;border:none;cursor:pointer;background:var(--bleu-fonce);color:var(--blanc);font-size:17px;font-weight:bold;padding:12px 20px;border-radius:999px;margin:6px 0 14px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+  .retour-bas{margin-top:18px}
   .liste{display:none;flex-direction:column;gap:14px}
   .liste.ouverte{display:flex}
   .carte{background:linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,.18) 55%,rgba(255,255,255,.30));backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.45);border-radius:18px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.55)}
@@ -77,6 +78,7 @@
   <section class="liste" id="liste"></section>
   <div class="vide" id="vide">Aucune sortie gratuite dans cette catégorie cette semaine.<br>Reviens lundi, la liste est mise à jour ! 😊</div>
   <div class="vide" id="vide-agenda">Ton agenda est vide pour le moment.<br>Touche le cœur d'une sortie, ou le bouton « Ajouter à mon agenda », pour la garder ici. ❤️</div>
+  <button class="retour retour-bas" id="retour-bas" onclick="retourMenu()">← Retour au menu</button>
 </main>
 <footer>Sorties Gratuites à Paris — mis à jour chaque lundi<br>Vérifie toujours l'horaire sur le site officiel avant de partir.</footer>
 <script>
@@ -386,6 +388,7 @@ const CATEGORIES = [
 document.getElementById("semaine").textContent = SEMAINE;
 const menu=document.getElementById("menu"), liste=document.getElementById("liste"),
       vide=document.getElementById("vide"), retour=document.getElementById("retour"),
+      retourBas=document.getElementById("retour-bas"),
       titre=document.getElementById("titre"),
       agendaCaixa=document.getElementById("agenda-caixa"),
       agendaNb=document.getElementById("agenda-nb"),
@@ -524,7 +527,7 @@ function ouvrirCategorie(cat,garderPosition){
   vueOuverte={type:"categorie",cat:cat};
   const sorties=SORTIES.filter(s=>s.categorie===cat.id).sort((a,b)=>(estFavori(b)?1:0)-(estFavori(a)?1:0));
   menu.style.display="none"; agendaCaixa.style.display="none"; videAgenda.style.display="none";
-  retour.style.display="inline-block"; titre.textContent=cat.nom;
+  retour.style.display="inline-block"; retourBas.style.display="inline-block"; titre.textContent=cat.nom;
   afficherListe(sorties,vide,garderPosition);
 }
 function ouvrirAgenda(garderPosition){
@@ -533,7 +536,7 @@ function ouvrirAgenda(garderPosition){
   const cle=s=>(s.fin&&s.fin<auj)?"9999-99-99":((s.debut&&s.debut<auj)?auj:(s.debut||"9999-99-99"));
   const sorties=SORTIES.filter(s=>estFavori(s)).sort((a,b)=>cle(a)<cle(b)?-1:cle(a)>cle(b)?1:((a.debut||"")<(b.debut||"")?-1:1));
   menu.style.display="none"; agendaCaixa.style.display="none"; vide.style.display="none";
-  retour.style.display="inline-block"; titre.textContent="Mon agenda de la semaine";
+  retour.style.display="inline-block"; retourBas.style.display="inline-block"; titre.textContent="Mon agenda de la semaine";
   afficherListe(sorties,videAgenda,garderPosition);
 }
 function rafraichirVue(garderPosition){
@@ -544,7 +547,7 @@ function rafraichirVue(garderPosition){
 function retourMenu(){
   vueOuverte=null;
   liste.classList.remove("ouverte"); vide.style.display="none"; videAgenda.style.display="none";
-  retour.style.display="none"; menu.style.display="grid"; agendaCaixa.style.display="flex";
+  retour.style.display="none"; retourBas.style.display="none"; menu.style.display="grid"; agendaCaixa.style.display="flex";
   titre.textContent="Choisis une catégorie";
   majCompteurAgenda();
   window.scrollTo({top:0,behavior:"smooth"});
