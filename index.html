@@ -61,11 +61,22 @@
   .boutons button.agenda-btn svg{width:20px;height:20px;flex:none}
   .boutons button.agenda-btn:active{transform:scale(.98)}
   .boutons button.agenda-btn.actif{background:linear-gradient(135deg,#f5c542,#e8912d);color:#3a2400;border-color:transparent}
+  .nuvens{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+  .nuvens .camada{position:absolute;top:0;left:0;height:100%;background-repeat:repeat-x;will-change:transform}
+  .nuvens .c1{background-image:radial-gradient(ellipse 340px 74px at 180px 12%,rgba(226,240,255,.20),transparent 70%),radial-gradient(ellipse 260px 60px at 520px 30%,rgba(214,233,255,.16),transparent 70%),radial-gradient(ellipse 400px 86px at 820px 58%,rgba(226,240,255,.15),transparent 70%),radial-gradient(ellipse 280px 62px at 380px 82%,rgba(205,228,255,.17),transparent 70%);width:calc(100% + 1000px);background-size:1000px 100%;animation:deriva1 110s linear infinite}
+  .nuvens .c2{background-image:radial-gradient(ellipse 240px 52px at 300px 20%,rgba(240,248,255,.15),transparent 70%),radial-gradient(ellipse 320px 68px at 700px 44%,rgba(232,244,255,.13),transparent 70%),radial-gradient(ellipse 220px 48px at 120px 70%,rgba(240,248,255,.14),transparent 70%),radial-gradient(ellipse 360px 76px at 560px 92%,rgba(220,238,255,.12),transparent 70%);width:calc(100% + 900px);background-size:900px 100%;animation:deriva2 170s linear infinite reverse}
+  .nuvens .c3{background-image:radial-gradient(ellipse 180px 40px at 450px 8%,rgba(248,252,255,.12),transparent 70%),radial-gradient(ellipse 200px 44px at 80px 50%,rgba(248,252,255,.10),transparent 70%),radial-gradient(ellipse 260px 54px at 640px 76%,rgba(240,248,255,.11),transparent 70%);width:calc(100% + 800px);background-size:800px 100%;animation:deriva3 75s linear infinite}
+  @keyframes deriva1{from{transform:translateX(0)}to{transform:translateX(-1000px)}}
+  @keyframes deriva2{from{transform:translateX(0)}to{transform:translateX(-900px)}}
+  @keyframes deriva3{from{transform:translateX(0)}to{transform:translateX(-800px)}}
+  @media(prefers-reduced-motion:reduce){.nuvens .camada{animation:none}}
+  header,main,footer{position:relative;z-index:1}
   footer{text-align:center;color:var(--blanc);font-size:14px;padding:0 16px 34px;text-shadow:0 1px 3px rgba(0,0,0,.25)}
   @media(min-width:700px){.menu{grid-template-columns:repeat(3,1fr)}.liste.ouverte{display:grid;grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
+<div class="nuvens" aria-hidden="true"><div class="camada c1"></div><div class="camada c2"></div><div class="camada c3"></div></div>
 <header>
   <img class="logo" src="logo.png" alt="Sorties Gratuites à Paris">
   <span class="semaine" id="semaine">Sorties gratuites de la semaine</span>
