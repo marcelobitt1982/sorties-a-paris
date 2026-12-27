@@ -31,6 +31,9 @@
   .carte h3{font-size:19px;margin-bottom:8px}
   .carte p{font-size:15px;line-height:1.45;margin:3px 0}
   .gratuit{display:inline-block;background:#1a9e4b;color:var(--blanc);font-weight:bold;font-size:13px;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+  .badge-date{display:inline-block;background:linear-gradient(135deg,#f5c542,#e8912d);color:#3a2400;font-weight:bold;font-size:13px;padding:3px 10px;border-radius:999px;margin:0 0 8px 6px;box-shadow:0 2px 8px rgba(0,0,0,.30)}
+  .carte p.metro{display:flex;align-items:center;gap:7px;margin-top:6px}
+  .metro .m{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--bleu-fonce);color:var(--blanc);font-weight:bold;font-size:13px;flex:none;border:1.5px solid var(--blanc);box-shadow:0 1px 4px rgba(0,0,0,.35)}
   .boutons{display:flex;gap:10px;margin-top:12px}
   .boutons a{flex:1;text-align:center;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 6px;border-radius:12px}
   .boutons a.carte-lien{background:var(--bleu-fonce);color:var(--blanc)}
@@ -57,6 +60,8 @@
 /* ============================================================
    DONNÉES DE LA SEMAINE — mise à jour chaque lundi ici.
    Catégories : musee, evenement, enfant, concert, cinema
+   Chaque sortie : photo (URL), debut et fin (AAAA-MM-DD, pour le badge
+   Aujourd'hui / Demain / Dernier jour) et metro (station la plus proche).
    ============================================================ */
 const SEMAINE = "Du dimanche 27 décembre 2026 au dimanche 3 janvier 2027";
 
@@ -69,7 +74,10 @@ const SORTIES = [
     lieu: "Petit Palais",
     adresse: "Avenue Winston-Churchill, 75008 Paris",
     arrondissement: "Paris 8e",
-    photo: "",
+    photo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Petit-Palais-Paris-02-2018.jpg/960px-Petit-Palais-Paris-02-2018.jpg",
+    debut: "2026-12-27",
+    fin: "2027-01-03",
+    metro: "Champs-Élysées – Clemenceau (lignes 1 et 13)",
     lien: "https://www.petitpalais.paris.fr/visiter/preparer-votre-visite"
   },
   {
@@ -80,7 +88,10 @@ const SORTIES = [
     lieu: "Musée Carnavalet",
     adresse: "23 rue Madame de Sévigné, 75003 Paris",
     arrondissement: "Paris 3e",
-    photo: "",
+    photo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Mus%C3%A9e_Carnavalet_%C3%A0_Paris_le_30_septembre_2016_-_45.jpg/960px-Mus%C3%A9e_Carnavalet_%C3%A0_Paris_le_30_septembre_2016_-_45.jpg",
+    debut: "2026-12-27",
+    fin: "2027-01-03",
+    metro: "Saint-Paul (ligne 1)",
     lien: "https://www.carnavalet.paris.fr/visiter/informations-pratiques"
   },
   {
@@ -91,7 +102,10 @@ const SORTIES = [
     lieu: "Musée d'Orsay",
     adresse: "Esplanade Valéry Giscard d'Estaing, 75007 Paris",
     arrondissement: "Paris 7e",
-    photo: "",
+    photo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Mus%C3%A9e_d%27Orsay%2C_North-West_view%2C_Paris_7e_140402.jpg/960px-Mus%C3%A9e_d%27Orsay%2C_North-West_view%2C_Paris_7e_140402.jpg",
+    debut: "2027-01-03",
+    fin: "2027-01-03",
+    metro: "Solférino (ligne 12)",
     lien: "https://www.paris-friendly.fr/musee-d-orsay-gratuit.html"
   },
   {
@@ -102,7 +116,10 @@ const SORTIES = [
     lieu: "Musée national Picasso-Paris",
     adresse: "5 rue de Thorigny, 75003 Paris",
     arrondissement: "Paris 3e",
-    photo: "",
+    photo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Paris_3e_H%C3%B4tel_Sal%C3%A9_640.jpg/960px-Paris_3e_H%C3%B4tel_Sal%C3%A9_640.jpg",
+    debut: "2027-01-03",
+    fin: "2027-01-03",
+    metro: "Saint-Sébastien-Froissart (ligne 8)",
     lien: "https://www.museepicassoparis.fr/fr/visiter/tarifs/"
   },
   {
@@ -113,7 +130,10 @@ const SORTIES = [
     lieu: "Jardin des Tuileries",
     adresse: "Place de la Concorde / rue de Rivoli, 75001 Paris",
     arrondissement: "Paris 1er",
-    photo: "",
+    photo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Jardin_des_Tuileries_-_panoramio_-_Javier_B.jpg/960px-Jardin_des_Tuileries_-_panoramio_-_Javier_B.jpg",
+    debut: "2026-12-27",
+    fin: "2027-01-03",
+    metro: "Concorde (lignes 1, 8 et 12)",
     lien: "https://expo.paris/marches-de-noel-paris"
   },
   {
@@ -124,7 +144,10 @@ const SORTIES = [
     lieu: "Parvis de l'Hôtel de Ville",
     adresse: "Parvis de l'Hôtel de Ville, 75004 Paris",
     arrondissement: "Paris 4e",
-    photo: "",
+    photo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/H%C3%B4tel_ville_fa%C3%A7ade_principale_Paris_11.jpg/960px-H%C3%B4tel_ville_fa%C3%A7ade_principale_Paris_11.jpg",
+    debut: "2026-12-27",
+    fin: "2027-01-03",
+    metro: "Hôtel de Ville (lignes 1 et 11)",
     lien: "https://www.paris.fr/evenements/venez-visiter-le-village-de-noel-sur-le-parvis-de-l-hotel-de-ville-127485"
   },
   {
@@ -135,7 +158,10 @@ const SORTIES = [
     lieu: "Avenue des Champs-Élysées",
     adresse: "Avenue des Champs-Élysées, 75008 Paris",
     arrondissement: "Paris 8e",
-    photo: "",
+    photo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Illuminations_de_No%C3%ABl_2024_des_Champs-%C3%89lys%C3%A9es.jpg/960px-Illuminations_de_No%C3%ABl_2024_des_Champs-%C3%89lys%C3%A9es.jpg",
+    debut: "2026-12-27",
+    fin: "2027-01-04",
+    metro: "Franklin D. Roosevelt (lignes 1 et 9)",
     lien: "https://parisjetaime.com/eng/event/illuminations-des-champs-elysees-e221"
   },
   {
@@ -146,7 +172,10 @@ const SORTIES = [
     lieu: "Square René-Viviani",
     adresse: "2 rue du Fouarre, 75005 Paris",
     arrondissement: "Paris 5e",
-    photo: "",
+    photo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Notre_Dame_Paris_front_facade_lower.jpg/960px-Notre_Dame_Paris_front_facade_lower.jpg",
+    debut: "2026-12-20",
+    fin: "2026-12-27",
+    metro: "Maubert – Mutualité (ligne 10)",
     lien: "https://expo.paris/sorties-gratuites-paris"
   },
   {
@@ -157,7 +186,10 @@ const SORTIES = [
     lieu: "Jardin des Tuileries",
     adresse: "Place de la Concorde / rue de Rivoli, 75001 Paris",
     arrondissement: "Paris 1er",
-    photo: "",
+    photo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Guignol_in_Lyon_1.jpg/960px-Guignol_in_Lyon_1.jpg",
+    debut: "2026-12-27",
+    fin: "2027-01-03",
+    metro: "Concorde (lignes 1, 8 et 12)",
     lien: "https://dreamsinparis.com/magie-de-noel-tuileries-garden-returns/"
   },
   {
@@ -168,7 +200,10 @@ const SORTIES = [
     lieu: "Bibliothèque des Batignolles",
     adresse: "18 rue des Batignolles, 75017 Paris",
     arrondissement: "Paris 17e",
-    photo: "",
+    photo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Kamishibai_Performer_In_Japan.jpg/960px-Kamishibai_Performer_In_Japan.jpg",
+    debut: "2026-12-30",
+    fin: "2026-12-30",
+    metro: "Rome (ligne 2)",
     lien: "https://agenda.parisjetaime.com/seance-de-kamishibai-a-la-bibliotheque-des-batignolles/"
   },
   {
@@ -179,7 +214,10 @@ const SORTIES = [
     lieu: "Parvis de l'Hôtel de Ville",
     adresse: "Parvis de l'Hôtel de Ville, 75004 Paris",
     arrondissement: "Paris 4e",
-    photo: "",
+    photo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Man%C3%A8geLR1.jpg/960px-Man%C3%A8geLR1.jpg",
+    debut: "2026-12-27",
+    fin: "2027-01-03",
+    metro: "Hôtel de Ville (lignes 1 et 11)",
     lien: "https://www.paris.fr/evenements/venez-visiter-le-village-de-noel-sur-le-parvis-de-l-hotel-de-ville-127485"
   },
   {
@@ -190,7 +228,10 @@ const SORTIES = [
     lieu: "Église Saint-Eustache",
     adresse: "2 impasse Saint-Eustache, 75001 Paris",
     arrondissement: "Paris 1er",
-    photo: "",
+    photo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/P1020661_Paris_Ier_Eglise_Saint-Eustache_Nef_rwk.JPG/960px-P1020661_Paris_Ier_Eglise_Saint-Eustache_Nef_rwk.JPG",
+    debut: "2026-12-27",
+    fin: "2026-12-27",
+    metro: "Les Halles (ligne 4)",
     lien: "https://www.sorties-culture.com/sortie/80125-audition-d-orgue-de-thomas-ospital-paris"
   },
   {
@@ -201,7 +242,10 @@ const SORTIES = [
     lieu: "Église Saint-Eustache",
     adresse: "2 impasse Saint-Eustache, 75001 Paris",
     arrondissement: "Paris 1er",
-    photo: "",
+    photo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Paris_-_Eglise_Saint-Eustache_-_Vue_g%C3%A9n%C3%A9rale.jpg/960px-Paris_-_Eglise_Saint-Eustache_-_Vue_g%C3%A9n%C3%A9rale.jpg",
+    debut: "2027-01-03",
+    fin: "2027-01-03",
+    metro: "Les Halles (ligne 4)",
     lien: "https://dioceseparis.fr/les-saisons-saint-eustache.html"
   },
   {
@@ -212,7 +256,10 @@ const SORTIES = [
     lieu: "Salle Vaugirard, mairie du 15e",
     adresse: "31 rue Péclet, 75015 Paris",
     arrondissement: "Paris 15e",
-    photo: "",
+    photo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Ptuj%2C_city_cinema.jpg/960px-Ptuj%2C_city_cinema.jpg",
+    debut: "2026-12-29",
+    fin: "2026-12-29",
+    metro: "Vaugirard (ligne 12)",
     lien: "https://www.paris-friendly.fr/cine-partage-asterix-mairie-15e-29-decembre.html"
   },
   {
@@ -223,7 +270,10 @@ const SORTIES = [
     lieu: "Bibliothèque Marguerite Audoux",
     adresse: "10 rue Portefoin, 75003 Paris",
     arrondissement: "Paris 3e",
-    photo: "",
+    photo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/De_nieuwe_bibliotheek_-_Library_Almere_NL_004.jpg/960px-De_nieuwe_bibliotheek_-_Library_Almere_NL_004.jpg",
+    debut: "2026-12-30",
+    fin: "2026-12-30",
+    metro: "Arts et Métiers (lignes 3 et 11)",
     lien: "https://www.paris.fr/evenements/la-seance-des-enfants-a-la-bibliotheque-marguerite-audoux-105480"
   }
 ];
@@ -253,6 +303,16 @@ function construireMenu(){
     menu.appendChild(b);
   });
 }
+function badgeDate(s){
+  if(!s.debut||!s.fin) return "";
+  const auj=new Date(); auj.setHours(0,0,0,0);
+  const d=new Date(s.debut+"T00:00:00"), f=new Date(s.fin+"T00:00:00"), JOUR=86400000;
+  if(f<auj) return "";
+  if(f.getTime()===auj.getTime()&&d<auj) return "Dernier jour !";
+  if(d.getTime()===auj.getTime()&&f-d<=2*JOUR) return "Aujourd'hui";
+  if(d.getTime()===auj.getTime()+JOUR&&f-d<=2*JOUR) return "Demain";
+  return "";
+}
 function ouvrirCategorie(cat){
   const sorties=SORTIES.filter(s=>s.categorie===cat.id);
   menu.style.display="none"; retour.style.display="inline-block";
@@ -262,10 +322,12 @@ function ouvrirCategorie(cat){
   sorties.forEach(s=>{
     const maps="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(s.lieu+", "+s.adresse);
     const carte=document.createElement("article"); carte.className="carte";
-    carte.innerHTML=(s.photo?'<img src="'+s.photo+'" alt="">':"")+
-      '<div class="infos"><span class="gratuit">GRATUIT</span><h3>'+s.titre+'</h3>'+
+    const badge=badgeDate(s);
+    carte.innerHTML=(s.photo?'<img src="'+s.photo+'" alt="'+s.titre+'" loading="lazy">':"")+
+      '<div class="infos"><span class="gratuit">GRATUIT</span>'+(badge?'<span class="badge-date">'+badge+'</span>':"")+'<h3>'+s.titre+'</h3>'+
       '<p>📅 '+s.jour+' — 🕐 '+s.horaire+'</p>'+
       '<p>📍 '+s.lieu+' ('+s.arrondissement+')</p><p>'+s.adresse+'</p>'+
+      (s.metro?'<p class="metro"><span class="m">M</span>'+s.metro+'</p>':"")+
       '<div class="boutons"><a class="carte-lien" href="'+maps+'" target="_blank" rel="noopener">🧭 Comment y aller</a>'+
       (s.lien?'<a class="plus" href="'+s.lien+'" target="_blank" rel="noopener">En savoir plus</a>':"")+
       '</div></div>';
