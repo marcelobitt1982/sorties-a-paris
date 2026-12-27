@@ -50,12 +50,12 @@
   .boutons a.whatsapp{flex:1 1 100%;background:rgba(37,211,102,.20);color:var(--blanc);border:1.5px solid rgba(37,211,102,.85)}
   .boutons a.whatsapp svg{width:23px;height:23px;flex:none}
   .vide{display:none;background:linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,.18) 55%,rgba(255,255,255,.30));backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.45);border-radius:18px;padding:26px 18px;text-align:center;font-size:16px;box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.55)}
-  .agenda-caixa{display:flex;align-items:center;gap:14px;width:100%;margin:2px 0 12px;border:1px solid rgba(255,255,255,.45);cursor:pointer;background:linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,.18) 55%,rgba(255,255,255,.30));backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);color:var(--blanc);border-radius:16px;padding:11px 16px;box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.55);text-align:left;font-family:inherit}
+  .agenda-caixa{display:flex;align-items:center;gap:11px;width:100%;margin:2px 0 12px;border:1px solid rgba(255,255,255,.45);cursor:pointer;background:linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,.18) 55%,rgba(255,255,255,.30));backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);color:var(--blanc);border-radius:14px;padding:9px 16px;box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.55);text-align:left;font-family:inherit}
   .agenda-caixa:active{transform:scale(.98)}
-  .agenda-caixa svg{width:27px;height:27px;flex:none;color:var(--dore)}
-  .agenda-caixa .agenda-nom{font-size:18px;font-weight:bold;text-shadow:0 1px 6px rgba(0,8,40,.55)}
+  .agenda-caixa svg{width:24px;height:24px;flex:none;color:var(--dore)}
+  .agenda-caixa .agenda-nom{font-size:17px;font-weight:bold;text-shadow:0 1px 6px rgba(0,8,40,.55)}
   .agenda-caixa .agenda-sous{display:block;font-size:13px;font-weight:normal;color:#eaf6ff;margin-top:2px}
-  .agenda-nb{margin-left:auto;background:linear-gradient(135deg,#f5c542,#e8912d);color:#3a2400;font-weight:bold;font-size:15px;min-width:30px;height:30px;border-radius:999px;display:none;align-items:center;justify-content:center;padding:0 8px;box-shadow:0 2px 8px rgba(0,0,0,.30);flex:none}
+  .agenda-nb{margin-left:auto;background:linear-gradient(135deg,#f5c542,#e8912d);color:#3a2400;font-weight:bold;font-size:17px;min-width:34px;height:34px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 8px;box-shadow:0 2px 8px rgba(0,0,0,.30);flex:none}
   .boutons button.agenda-btn{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-weight:bold;font-size:16px;padding:13px 6px;border-radius:12px;cursor:pointer;background:rgba(245,197,66,.16);color:var(--blanc);border:1.5px solid rgba(245,197,66,.85)}
   .boutons button.agenda-btn svg{width:20px;height:20px;flex:none}
   .boutons button.agenda-btn:active{transform:scale(.98)}
@@ -71,7 +71,7 @@
 </header>
 <main>
   <h2 class="titre" id="titre">Choisis une catégorie</h2>
-  <button class="agenda-caixa" id="agenda-caixa" onclick="ouvrirAgenda()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="14.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14.5" r="1.15" fill="currentColor" stroke="none"/></svg><span><span class="agenda-nom">Mon agenda de la semaine</span><span class="agenda-sous">Les sorties que tu as choisies</span></span><span class="agenda-nb" id="agenda-nb">0</span></button>
+  <button class="agenda-caixa" id="agenda-caixa" onclick="ouvrirAgenda()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="14.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14.5" r="1.15" fill="currentColor" stroke="none"/></svg><span><span class="agenda-nom">Mon agenda de la semaine</span></span><span class="agenda-nb" id="agenda-nb">0</span></button>
   <nav class="menu" id="menu"></nav>
   <button class="retour" id="retour" onclick="retourMenu()">← Retour au menu</button>
   <section class="liste" id="liste"></section>
@@ -345,6 +345,17 @@ const FAV_KEY="sorties-favoris";
 let favoris=new Set();
 try{favoris=new Set(JSON.parse(localStorage.getItem(FAV_KEY)||"[]"));}catch(e){}
 function estFavori(s){return favoris.has(s.titre);}
+/* Nettoyage automatique : une sortie passée quitte l'agenda le lendemain.
+   Ex. : sortie le 27 -> encore dans l'agenda le 27, retirée le 28. */
+function nettoyerAgenda(){
+  const d=new Date();
+  const aujIso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  let change=false;
+  SORTIES.forEach(s=>{
+    if(s.fin&&s.fin<aujIso&&favoris.has(s.titre)){favoris.delete(s.titre);change=true;}
+  });
+  if(change){try{localStorage.setItem(FAV_KEY,JSON.stringify([...favoris]));}catch(e){}}
+}
 function basculerFavori(s){
   if(favoris.has(s.titre)) favoris.delete(s.titre); else favoris.add(s.titre);
   try{localStorage.setItem(FAV_KEY,JSON.stringify([...favoris]));}catch(e){}
@@ -401,7 +412,9 @@ fetch("https://api.open-meteo.com/v1/forecast?latitude=48.8566&longitude=2.3522&
 function majCompteurAgenda(){
   const nb=SORTIES.filter(s=>estFavori(s)).length;
   agendaNb.textContent=nb;
-  agendaNb.style.display=nb>0?"flex":"none";
+  agendaNb.style.display="flex";
+  agendaNb.style.background=nb>0?"linear-gradient(135deg,#f5c542,#e8912d)":"rgba(255,255,255,.25)";
+  agendaNb.style.color=nb>0?"#3a2400":"#fff";
 }
 function creerCarte(s){
   const maps="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(s.lieu+", "+s.adresse);
@@ -463,6 +476,7 @@ function retourMenu(){
   majCompteurAgenda();
   window.scrollTo({top:0,behavior:"smooth"});
 }
+nettoyerAgenda();
 construireMenu();
 majCompteurAgenda();
 </script>
