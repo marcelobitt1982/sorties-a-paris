@@ -38,6 +38,17 @@
   .boutons a{flex:1;text-align:center;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 6px;border-radius:12px}
   .boutons a.carte-lien{background:var(--bleu-fonce);color:var(--blanc)}
   .boutons a.plus{background:#e8f4fc;color:var(--bleu-fonce)}
+  .carte{position:relative}
+  .favori{position:absolute;top:10px;right:10px;z-index:2;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(0,10,40,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .favori svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8}
+  .favori.actif svg{fill:#ff4757;stroke:#ff4757}
+  .favori:active{transform:scale(.92)}
+  .carte p.meteo{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:14px;color:#eaf6ff}
+  .meteo svg{width:20px;height:20px;flex:none}
+  .boutons{flex-wrap:wrap}
+  .boutons a{display:flex;align-items:center;justify-content:center;gap:7px}
+  .boutons a.whatsapp{flex:1 1 100%;background:rgba(37,211,102,.20);color:var(--blanc);border:1.5px solid rgba(37,211,102,.85)}
+  .boutons a.whatsapp svg{width:19px;height:19px;fill:#25d366;flex:none}
   .vide{display:none;background:linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,.18) 55%,rgba(255,255,255,.30));backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.45);border-radius:18px;padding:26px 18px;text-align:center;font-size:16px;box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.55)}
   footer{text-align:center;color:var(--blanc);font-size:14px;padding:0 16px 34px;text-shadow:0 1px 3px rgba(0,0,0,.25)}
   @media(min-width:700px){.menu{grid-template-columns:repeat(3,1fr)}.liste.ouverte{display:grid;grid-template-columns:1fr 1fr}}
@@ -62,6 +73,7 @@
    Catégories : musee, evenement, enfant, concert, cinema
    Chaque sortie : photo (URL), debut et fin (AAAA-MM-DD, pour le badge
    Aujourd'hui / Demain / Dernier jour) et metro (station la plus proche).
+   Favoris (localStorage), partage WhatsApp et météo (Open-Meteo) : automatiques, rien à remplir.
    ============================================================ */
 const SEMAINE = "Du dimanche 27 décembre 2026 au dimanche 3 janvier 2027";
 
@@ -313,8 +325,66 @@ function badgeDate(s){
   if(d.getTime()===auj.getTime()+JOUR&&f-d<=2*JOUR) return "Demain";
   return "";
 }
-function ouvrirCategorie(cat){
-  const sorties=SORTIES.filter(s=>s.categorie===cat.id);
+/* Favoris : gardés sur le téléphone du visiteur (localStorage). */
+const FAV_KEY="sorties-favoris";
+let favoris=new Set();
+try{favoris=new Set(JSON.parse(localStorage.getItem(FAV_KEY)||"[]"));}catch(e){}
+function estFavori(s){return favoris.has(s.titre);}
+function basculerFavori(s){
+  if(favoris.has(s.titre)) favoris.delete(s.titre); else favoris.add(s.titre);
+  try{localStorage.setItem(FAV_KEY,JSON.stringify([...favoris]));}catch(e){}
+  return favoris.has(s.titre);
+}
+const COEUR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+const BULLE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>';
+function lienWhatsApp(s){
+  const texte="Sortie gratuite à Paris : "+s.titre+"\n📅 "+s.jour+" — "+s.horaire+"\n📍 "+s.lieu+", "+s.adresse+"\nhttps://sorties-a-paris.pages.dev/";
+  return "https://wa.me/?text="+encodeURIComponent(texte);
+}
+/* Météo (Open-Meteo, sans clé) : un seul appel pour toute la page.
+   Si ça échoue, la ligne météo n'apparaît tout simplement pas. */
+let METEO=null, categorieOuverte=null;
+function isoLocal(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function jourMeteo(s,aujIso){
+  if(!s.debut||!s.fin) return "";
+  if(s.debut===s.fin) return s.debut;
+  if(aujIso>=s.debut&&aujIso<=s.fin) return aujIso;
+  return s.debut;
+}
+function iconeMeteo(code){
+  const soleil='<circle cx="12" cy="12" r="4" fill="#f5c542"/><g stroke="#f5c542" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/></g>';
+  const nuage='<path d="M7 18h9.5a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.3 11.6 3.6 3.6 0 0 0 7 18z" fill="rgba(255,255,255,.85)"/>';
+  let corps;
+  if(code===0) corps=soleil;
+  else if(code===1||code===2) corps='<circle cx="8" cy="8" r="3.2" fill="#f5c542"/><g stroke="#f5c542" stroke-width="1.6" stroke-linecap="round"><path d="M8 1.8v1.8M1.8 8h1.8M3.6 3.6l1.3 1.3M12.4 3.6l-1.3 1.3"/></g><path d="M9 20h8.5a3.6 3.6 0 0 0 .4-7.16A5 5 0 0 0 8.4 14 3.2 3.2 0 0 0 9 20z" fill="rgba(255,255,255,.9)"/>';
+  else if(code===45||code===48) corps=nuage+'<g stroke="rgba(255,255,255,.8)" stroke-width="1.8" stroke-linecap="round"><path d="M6 21h12"/></g>';
+  else if([71,73,75,77,85,86].includes(code)) corps=nuage+'<g fill="#fff"><circle cx="8.5" cy="20.5" r="1.1"/><circle cx="12" cy="21.5" r="1.1"/><circle cx="15.5" cy="20.5" r="1.1"/></g>';
+  else if([95,96,99].includes(code)) corps=nuage+'<path d="M12.5 17.5 10 21h2.2l-1 2.5 3.6-4h-2.3l1.2-2z" fill="#f5c542"/>';
+  else if(code>=51) corps=nuage+'<g stroke="#7ec3f7" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 19.5l-.8 2M12.5 19.5l-.8 2M16.5 19.5l-.8 2"/></g>';
+  else corps=nuage;
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+corps+'</svg>';
+}
+function meteoPour(s,aujIso){
+  aujIso=aujIso||isoLocal(new Date());
+  if(!METEO) return "";
+  const jour=jourMeteo(s,aujIso), m=jour&&METEO[jour];
+  if(!m) return "";
+  const quand=jour===aujIso?"":" (le "+jour.slice(8,10)+"/"+jour.slice(5,7)+")";
+  return '<p class="meteo">'+iconeMeteo(m.code)+'<span>'+Math.round(m.tmax)+'° / '+Math.round(m.tmin)+'°'+(m.pluie!=null?' · pluie '+m.pluie+'%':"")+quand+'</span></p>';
+}
+fetch("https://api.open-meteo.com/v1/forecast?latitude=48.8566&longitude=2.3522&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FParis&forecast_days=16")
+  .then(r=>r.ok?r.json():null)
+  .then(d=>{
+    if(!d||!d.daily||!d.daily.time) return;
+    METEO={};
+    d.daily.time.forEach((jour,i)=>{METEO[jour]={code:d.daily.weather_code[i],tmax:d.daily.temperature_2m_max[i],tmin:d.daily.temperature_2m_min[i],pluie:d.daily.precipitation_probability_max?d.daily.precipitation_probability_max[i]:null};});
+    if(categorieOuverte) ouvrirCategorie(categorieOuverte,true);
+  })
+  .catch(()=>{});
+function ouvrirCategorie(cat,garderPosition){
+  categorieOuverte=cat;
+  const y=garderPosition?window.scrollY:0;
+  const sorties=SORTIES.filter(s=>s.categorie===cat.id).sort((a,b)=>(estFavori(b)?1:0)-(estFavori(a)?1:0));
   menu.style.display="none"; retour.style.display="inline-block";
   titre.textContent=cat.nom; liste.innerHTML="";
   if(sorties.length===0){liste.classList.remove("ouverte");vide.style.display="block";return;}
@@ -322,21 +392,25 @@ function ouvrirCategorie(cat){
   sorties.forEach(s=>{
     const maps="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(s.lieu+", "+s.adresse);
     const carte=document.createElement("article"); carte.className="carte";
-    const badge=badgeDate(s);
+    const badge=badgeDate(s), fav=estFavori(s);
     carte.innerHTML=(s.photo?'<img src="'+s.photo+'" alt="'+s.titre+'" loading="lazy">':"")+
+      '<button class="favori'+(fav?" actif":"")+'" aria-pressed="'+fav+'" aria-label="'+(fav?"Retirer des favoris":"Ajouter aux favoris")+'">'+COEUR+'</button>'+
       '<div class="infos"><span class="gratuit">GRATUIT</span>'+(badge?'<span class="badge-date">'+badge+'</span>':"")+'<h3>'+s.titre+'</h3>'+
       '<p>📅 '+s.jour+' — 🕐 '+s.horaire+'</p>'+
       '<p>📍 '+s.lieu+' ('+s.arrondissement+')</p><p>'+s.adresse+'</p>'+
-      (s.metro?'<p class="metro"><span class="m">M</span>'+s.metro+'</p>':"")+
+      (s.metro?'<p class="metro"><span class="m">M</span>'+s.metro+'</p>':"")+meteoPour(s)+
       '<div class="boutons"><a class="carte-lien" href="'+maps+'" target="_blank" rel="noopener">🧭 Comment y aller</a>'+
       (s.lien?'<a class="plus" href="'+s.lien+'" target="_blank" rel="noopener">En savoir plus</a>':"")+
+      '<a class="whatsapp" href="'+lienWhatsApp(s)+'" target="_blank" rel="noopener">'+BULLE+'Partager sur WhatsApp</a>'+
       '</div></div>';
+    carte.querySelector(".favori").onclick=()=>{basculerFavori(s);ouvrirCategorie(cat,true);};
     liste.appendChild(carte);
   });
   liste.classList.add("ouverte");
-  window.scrollTo({top:0,behavior:"smooth"});
+  if(garderPosition) window.scrollTo(0,y); else window.scrollTo({top:0,behavior:"smooth"});
 }
 function retourMenu(){
+  categorieOuverte=null;
   liste.classList.remove("ouverte"); vide.style.display="none";
   retour.style.display="none"; menu.style.display="grid";
   titre.textContent="Choisis une catégorie";
