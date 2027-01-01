@@ -108,7 +108,7 @@
 const SEMAINE = "Du lundi 28 décembre 2026 au dimanche 3 janvier 2027";
 const SEMAINE_DEBUT = "2026-12-28", SEMAINE_FIN = "2027-01-03";
 
-const SORTIES = [
+let SORTIES = [
   {
     titre: "Petit Palais — collections permanentes gratuites",
     categorie: "musee",
@@ -1265,6 +1265,10 @@ function retourMenu(){
   majCompteurDernier();
   window.scrollTo({top:0,behavior:"smooth"});
 }
+/* Règle de Marcelo (2027-01-01) : tout ce qui est passé sort du site.
+   Les sorties terminées avant aujourd'hui sont masquées automatiquement
+   dès l'ouverture de la page, sans attendre la mise à jour du lundi. */
+SORTIES=SORTIES.filter(s=>!s.fin||s.fin>=isoLocal(new Date()));
 nettoyerAgenda();
 construireMenu();
 majCompteurAgenda();
