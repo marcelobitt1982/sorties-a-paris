@@ -57,6 +57,9 @@
   .agenda-caixa .agenda-nom{font-size:17px;font-weight:bold;text-shadow:0 1px 6px rgba(0,8,40,.55)}
   .agenda-caixa .agenda-sous{display:block;font-size:13px;font-weight:normal;color:#eaf6ff;margin-top:2px}
   .agenda-nb{margin-left:auto;background:linear-gradient(135deg,#f5c542,#e8912d);color:#3a2400;font-weight:bold;font-size:17px;min-width:34px;height:34px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 8px;box-shadow:0 2px 8px rgba(0,0,0,.30);flex:none}
+  .dernier-caixa{margin-top:-2px}
+  .dernier-caixa svg{color:#ff8a5c}
+  .dernier-nb{background:linear-gradient(135deg,#ff7a59,#e83e2d);color:#fff}
   .boutons button.agenda-btn{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-weight:bold;font-size:16px;padding:13px 6px;border-radius:12px;cursor:pointer;background:rgba(245,197,66,.16);color:var(--blanc);border:1.5px solid rgba(245,197,66,.85)}
   .boutons button.agenda-btn svg{width:20px;height:20px;flex:none}
   .boutons button.agenda-btn:active{transform:scale(.98)}
@@ -84,10 +87,12 @@
 <main>
   <h2 class="titre" id="titre">Choisis une catégorie</h2>
   <button class="agenda-caixa" id="agenda-caixa" onclick="ouvrirAgenda()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="14.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14.5" r="1.15" fill="currentColor" stroke="none"/></svg><span><span class="agenda-nom">Mon agenda de la semaine</span></span><span class="agenda-nb" id="agenda-nb">0</span></button>
+  <button class="agenda-caixa dernier-caixa" id="dernier-caixa" onclick="ouvrirDernierJour()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 2.5h12M6 21.5h12M7.5 2.5c0 5 4.5 5.5 4.5 9.5s-4.5 4.5-4.5 9.5M16.5 2.5c0 5-4.5 5.5-4.5 9.5s4.5 4.5 4.5 9.5"/></svg><span><span class="agenda-nom">Dernier jour aujourd'hui</span><span class="agenda-sous" id="dernier-sous">C'est aujourd'hui ou jamais !</span></span><span class="agenda-nb dernier-nb" id="dernier-nb">0</span></button>
   <nav class="menu" id="menu"></nav>
   <button class="retour" id="retour" onclick="retourMenu()">← Retour au menu</button>
   <section class="liste" id="liste"></section>
   <div class="vide" id="vide">Aucune sortie gratuite dans cette catégorie cette semaine.<br>Reviens lundi, la liste est mise à jour ! 😊</div>
+  <div class="vide" id="vide-dernier">Aucune sortie ne se termine aujourd'hui.<br>Reviens demain, la liste se met à jour toute seule ! 😊</div>
   <div class="vide" id="vide-agenda">Ton agenda est vide pour le moment.<br>Touche le cœur d'une sortie, ou le bouton « Ajouter à mon agenda », pour la garder ici. ❤️</div>
   <button class="retour retour-bas" id="retour-bas" onclick="retourMenu()">← Retour au menu</button>
 </main>
@@ -101,6 +106,7 @@
    Favoris (localStorage), partage WhatsApp et météo (Open-Meteo) : automatiques, rien à remplir.
    ============================================================ */
 const SEMAINE = "Du lundi 28 décembre 2026 au dimanche 3 janvier 2027";
+const SEMAINE_DEBUT = "2026-12-28", SEMAINE_FIN = "2027-01-03";
 
 const SORTIES = [
   {
@@ -1129,6 +1135,10 @@ const menu=document.getElementById("menu"), liste=document.getElementById("liste
       titre=document.getElementById("titre"),
       agendaCaixa=document.getElementById("agenda-caixa"),
       agendaNb=document.getElementById("agenda-nb"),
+      dernierCaixa=document.getElementById("dernier-caixa"),
+      dernierNb=document.getElementById("dernier-nb"),
+      dernierSous=document.getElementById("dernier-sous"),
+      videDernier=document.getElementById("vide-dernier"),
       videAgenda=document.getElementById("vide-agenda");
 
 function construireMenu(){
@@ -1260,10 +1270,30 @@ function afficherListe(sorties,elementVide,garderPosition){
   }
   if(garderPosition) window.scrollTo(0,y); else window.scrollTo({top:0,behavior:"smooth"});
 }
+/* Dernier jour : sorties qui se terminent aujourd'hui, calculées toutes
+   seules chaque jour à partir des dates debut/fin. Les sorties présentes
+   toute la semaine (musées permanents) ne comptent pas comme dernier jour. */
+function sortiesDernierJour(){
+  const auj=isoLocal(new Date());
+  return SORTIES.filter(s=>s.fin===auj&&s.debut&&s.debut<=auj&&!(s.debut<=SEMAINE_DEBUT&&s.fin>=SEMAINE_FIN));
+}
+function majCompteurDernier(){
+  const nb=sortiesDernierJour().length;
+  dernierNb.textContent=nb;
+  dernierNb.style.background=nb>0?"linear-gradient(135deg,#ff7a59,#e83e2d)":"rgba(255,255,255,.25)";
+  dernierSous.textContent=nb>0?"C'est aujourd'hui ou jamais !":"Aucune sortie ne se termine aujourd'hui";
+}
+function ouvrirDernierJour(garderPosition){
+  vueOuverte={type:"dernier"};
+  const sorties=sortiesDernierJour().sort((a,b)=>(estFavori(b)?1:0)-(estFavori(a)?1:0));
+  menu.style.display="none"; agendaCaixa.style.display="none"; dernierCaixa.style.display="none"; vide.style.display="none"; videAgenda.style.display="none";
+  retour.style.display="inline-block"; retourBas.style.display="inline-block"; titre.textContent="Dernier jour aujourd'hui";
+  afficherListe(sorties,videDernier,garderPosition);
+}
 function ouvrirCategorie(cat,garderPosition){
   vueOuverte={type:"categorie",cat:cat};
   const sorties=SORTIES.filter(s=>s.categorie===cat.id).sort((a,b)=>(estFavori(b)?1:0)-(estFavori(a)?1:0));
-  menu.style.display="none"; agendaCaixa.style.display="none"; videAgenda.style.display="none";
+  menu.style.display="none"; agendaCaixa.style.display="none"; dernierCaixa.style.display="none"; videAgenda.style.display="none"; videDernier.style.display="none";
   retour.style.display="inline-block"; retourBas.style.display="inline-block"; titre.textContent=cat.nom;
   afficherListe(sorties,vide,garderPosition);
 }
@@ -1272,26 +1302,29 @@ function ouvrirAgenda(garderPosition){
   const auj=isoLocal(new Date());
   const cle=s=>(s.fin&&s.fin<auj)?"9999-99-99":((s.debut&&s.debut<auj)?auj:(s.debut||"9999-99-99"));
   const sorties=SORTIES.filter(s=>estFavori(s)).sort((a,b)=>cle(a)<cle(b)?-1:cle(a)>cle(b)?1:((a.debut||"")<(b.debut||"")?-1:1));
-  menu.style.display="none"; agendaCaixa.style.display="none"; vide.style.display="none";
+  menu.style.display="none"; agendaCaixa.style.display="none"; dernierCaixa.style.display="none"; vide.style.display="none"; videDernier.style.display="none";
   retour.style.display="inline-block"; retourBas.style.display="inline-block"; titre.textContent="Mon agenda de la semaine";
   afficherListe(sorties,videAgenda,garderPosition);
 }
 function rafraichirVue(garderPosition){
   if(!vueOuverte) return;
   if(vueOuverte.type==="agenda") ouvrirAgenda(garderPosition);
+  else if(vueOuverte.type==="dernier") ouvrirDernierJour(garderPosition);
   else ouvrirCategorie(vueOuverte.cat,garderPosition);
 }
 function retourMenu(){
   vueOuverte=null;
-  liste.classList.remove("ouverte"); vide.style.display="none"; videAgenda.style.display="none";
-  retour.style.display="none"; retourBas.style.display="none"; menu.style.display="grid"; agendaCaixa.style.display="flex";
+  liste.classList.remove("ouverte"); vide.style.display="none"; videAgenda.style.display="none"; videDernier.style.display="none";
+  retour.style.display="none"; retourBas.style.display="none"; menu.style.display="grid"; agendaCaixa.style.display="flex"; dernierCaixa.style.display="flex";
   titre.textContent="Choisis une catégorie";
   majCompteurAgenda();
+  majCompteurDernier();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 nettoyerAgenda();
 construireMenu();
 majCompteurAgenda();
+majCompteurDernier();
 
 /* Compteur de visites : chaque chargement de la page compte pour une visite. */
 fetch("https://abacus.jasoncameron.dev/hit/sorties-a-paris/visites")
